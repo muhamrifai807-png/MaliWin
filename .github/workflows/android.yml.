@@ -1,5 +1,4 @@
 
-
 name: MaliWin Build
 
 on:
@@ -7,6 +6,9 @@ on:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -27,7 +29,10 @@ jobs:
 
       - name: Install Android dependencies
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          sdkmanager "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
 
       - name: Install Gradle
         run: |
@@ -35,7 +40,12 @@ jobs:
           unzip -q gradle-8.9-bin.zip -d /tmp
           echo "/tmp/gradle-8.9/bin" >> "$GITHUB_PATH"
 
-      - name: Extract MaliWin project
+      - name: Check project ZIP
+        run: |
+          test -f MaliWin_Starter_Project.zip
+          unzip -t MaliWin_Starter_Project.zip
+
+      - name: Extract project
         run: |
           mkdir -p MaliWin
           unzip -q MaliWin_Starter_Project.zip -d MaliWin
@@ -49,3 +59,5 @@ jobs:
           name: MaliWin-APK
           path: MaliWin/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 7
+
